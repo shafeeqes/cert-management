@@ -32,4 +32,6 @@ jobs:
     with:
       release-commit-target: branch
       next-version: ${{ inputs.next-version }}
+      github-additional-tag-templates: |-
+        pkg/apis/${version}
       slack-channel-id: C9CEBQPGE # #sap-tech-gardener

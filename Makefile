@@ -11,6 +11,7 @@ REGISTRY                          := europe-docker.pkg.dev/gardener-project/publ
 EXECUTABLE                        := cert-controller-manager
 EXECUTABLE2                       := certman2
 REPO_ROOT                         := $(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
+PKG_APIS_DIR                      := $(REPO_ROOT)/pkg/apis
 HACK_DIR                          := $(REPO_ROOT)/hack
 PROJECT                           := github.com/gardener/cert-management
 CERT_IMAGE_REPOSITORY             := $(REGISTRY)/cert-controller-manager
@@ -27,13 +28,14 @@ include $(GARDENER_HACK_DIR)/tools.mk
 .PHONY: tidy
 tidy:
 	@go mod tidy
+	@cd $(PKG_APIS_DIR) && go mod tidy
 	@cp $(GARDENER_HACK_DIR)/sast.sh $(HACK_DIR)/sast.sh && chmod +xw $(HACK_DIR)/sast.sh
 	@cp $(EXTERNAL_DNS_MAN_DIR)/pkg/apis/dns/crds/dns.gardener.cloud_dnsentries.yaml $(REPO_ROOT)/examples/11-dns.gardener.cloud_dnsentries.yaml
 
 .PHONY: clean
 clean:
 	bash $(GARDENER_HACK_DIR)/clean.sh ./cmd/... ./pkg/...
-	@rm -f $(REPO_ROOT)/pkg/apis/cert/crds/*
+	@rm -f $(REPO_ROOT)/pkg/apis/cert/crds/*.yaml
 
 .PHONY: check-generate
 check-generate:
@@ -49,6 +51,8 @@ check: format check-imports $(GOIMPORTS) $(GOLANGCI_LINT) $(GO_ADD_LICENSE)
 	@bash $(GARDENER_HACK_DIR)/check-license-header.sh
 	@echo "Running go vet..."
 	@go vet ./cmd/... ./pkg/... ./test/...
+	@echo "> Check $(PKG_APIS_DIR)"
+	@cd $(PKG_APIS_DIR) && go vet ./...
 
 .PHONY: add-license-headers
 add-license-headers: $(GO_ADD_LICENSE)
@@ -78,6 +82,7 @@ release:
 .PHONY: test
 test: $(GINKGO)
 	hack/go-test.sh -race -timeout=3m ./pkg/...
+	@cd $(PKG_APIS_DIR) && go test ./...
 
 .PHONY: test-integration
 test-integration: $(GINKGO) $(REPORT_COLLECTOR) $(SETUP_ENVTEST)
@@ -95,6 +100,7 @@ test-clean:
 generate: $(CONTROLLER_GEN) $(MOCKGEN) $(YQ)
 	@GARDENER_HACK_DIR=$(GARDENER_HACK_DIR) REPO_ROOT=$(REPO_ROOT) ./hack/generate-code
 	@CONTROLLER_MANAGER_LIB_HACK_DIR=$(CONTROLLER_MANAGER_LIB_HACK_DIR) GARDENER_HACK_DIR=$(GARDENER_HACK_DIR) REPO_ROOT=$(REPO_ROOT) CONTROLLER_GEN=$(shell realpath $(CONTROLLER_GEN)) go generate ./pkg/...
+	@mv $(REPO_ROOT)/pkg/apis/cert/crds/zz_generated_crds.go $(REPO_ROOT)/pkg/controller/issuer/crds/zz_generated_crds.go
 	@./hack/copy-crds.sh
 	$(MAKE) format
 	@GARDENER_HACK_DIR=$(GARDENER_HACK_DIR) bash $(GARDENER_HACK_DIR)/generate-renovate-ignore-deps.sh

@@ -19,9 +19,11 @@ rm -rf "${SOURCE_PATH}/pkg/client/cert"
 CODE_GEN_DIR=$(go list -m -f '{{.Dir}}' k8s.io/code-generator)
 source "${CODE_GEN_DIR}/kube_codegen.sh"
 
+pushd "${PROJECT_ROOT}/pkg/apis" > /dev/null
 kube::codegen::gen_helpers \
   --boilerplate "${PROJECT_ROOT}/hack/LICENSE_BOILERPLATE.txt" \
-  "${PROJECT_ROOT}/pkg/apis"
+  "."
+popd > /dev/null
 
 kube::codegen::gen_helpers \
   --boilerplate "${PROJECT_ROOT}/hack/LICENSE_BOILERPLATE.txt" \
