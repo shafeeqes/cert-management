@@ -5,6 +5,7 @@ go 1.25.7
 require (
 	github.com/Masterminds/semver/v3 v3.4.0
 	github.com/cert-manager/cert-manager v1.20.2
+	github.com/gardener/cert-management/pkg/apis v0.0.0-00010101000000-000000000000
 	github.com/gardener/controller-manager-library v0.2.1-0.20260223090032-ae6be22010f5
 	github.com/gardener/external-dns-management v0.39.0
 	github.com/gardener/gardener v1.140.1
@@ -41,6 +42,8 @@ require (
 	sigs.k8s.io/yaml v1.6.0
 	software.sslmate.com/src/go-pkcs12 v0.7.1
 )
+
+replace github.com/gardener/cert-management/pkg/apis => ./pkg/apis
 
 require (
 	al.essio.dev/pkg/shellescape v1.5.1 // indirect
